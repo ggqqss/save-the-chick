@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>救救小鸡 · 安装指南</title>
+  <meta name="theme-color" content="#0c161d">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #0c161d; color: #f7edda; font: 16px/1.65 system-ui, "Microsoft YaHei", sans-serif; }
+    main { max-width: 900px; margin: auto; padding: 30px 20px 48px; }
+    h1 { color: #ffc552; font-size: clamp(30px, 6vw, 48px); line-height: 1.2; }
+    h2 { color: #ffc552; margin: 0 0 6px; }
+    p { margin: 8px 0; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    section { background: #172b34; border: 1px solid #45606a; border-radius: 18px; padding: 18px 20px; }
+    a.btn { display: inline-block; margin-top: 10px; padding: 10px 20px; border-radius: 12px; background: #ffc552; color: #1b1b1b; font-weight: 700; text-decoration: none; }
+    .note { padding: 16px 20px; border: 1px solid #7a6335; border-radius: 14px; background: #1e2523; color: #ffe6ad; }
+    li { margin: 4px 0; }
+    .small { color: #9db4c0; font-size: 14px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>🐤 救救小鸡 · 安装指南</h1>
+  <p>同一套浏览器 PWA，可在 Windows、macOS、Android、HarmonyOS 上安装。首次安装需要联网，装好后可离线玩。</p>
+  <p class="note"><b>先打开游戏：</b>点击 <a class="btn" href="index.html">开始救鸡 →</a>（或在 GitHub Pages 的网址打开）。进入游戏页面后再按下面的办法安装。</p>
+  <div class="cards">
+    <section>
+      <h2>Windows · Edge / Chrome</h2>
+      <p>打开游戏后，点地址栏右边的“安装此站点为应用”（屏幕+箭头图标），或从浏览器菜单选「安装 JavaScript 应用 / 安装此站点为应用」。</p>
+      <p>装好后会出现在开始菜单，可固定到任务栏。也可直接双击压缩包里的 <code>play.cmd</code> 离线游玩。</p>
+    </section>
+    <section>
+      <h2>macOS · Chrome / Edge / Safari</h2>
+      <p>Chrome / Edge：地址栏右侧的安装图标，或菜单「投放、保存和分享 → 安装页面为应用」。</p>
+      <p>Safari（较新版本）：菜单「文件 → 添加到程序坞」。也可直接双击 <code>index.html</code> 用浏览器打开。</p>
+    </section>
+    <section>
+      <h2>Android · Chrome</h2>
+      <p>在 Chrome 打开游戏，右上角 ⋮ 菜单 →「安装应用」或「添加到主屏幕」→ 确认。桌面会出现救救小鸡图标。</p>
+      <p>国产浏览器菜单里也找「添加到桌面 / 安装应用」。建议 Chrome 或 Edge。</p>
+    </section>
+    <section>
+      <h2>HarmonyOS · 浏览器</h2>
+      <p>在华为浏览器打开游戏，菜单选「添加到桌面」或「安装应用」→ 确认。</p>
+      <p>如浏览器没有安装选项，可把网页加入主屏幕；安卓版 Chrome 的安装方式在大多数鸿蒙设备上也可用。</p>
+    </section>
+  </div>
+  <p class="note">这是 <b>PWA（可安装网页应用）</b>，不是原生程序：没有 .exe、.dmg、.apk 或 .hap，不需要管理员权限，也不收集账号。<br>网址必须使用 HTTPS（例如 GitHub Pages）或本机 localhost，才能注册离线的 Service Worker。</p>
+  <p class="small">游戏数据保存在当前浏览器的站点存储里。换浏览器、换网址域名或清理站点数据后，存档不会跟着走。</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>救救小鸡 · 母鸡与公鸡</title>
+<style>
+  html,body{margin:0;min-height:100%;background:#101e27;color:#f7f1dc;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+  .wrap{width:1080px;min-height:1500px;margin:0 auto;box-sizing:border-box;padding:50px 44px 42px;background:radial-gradient(ellipse at 50% 25%,#3a6671 0,#1a3440 54%,#101e27 100%)}
+  h1{margin:0 0 8px;text-align:center;font-size:70px;letter-spacing:5px;text-shadow:0 6px 0 #091219}
+  .sub{margin:0 0 28px;text-align:center;font-size:28px;color:#b9d8dd}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .card{position:relative;border:5px solid #0b161e;border-radius:32px;padding:22px 15px 30px;text-align:center;background:rgba(10,24,32,.55);box-shadow:0 14px 0 rgba(0,0,0,.25)}
+  .card.hen{background:linear-gradient(180deg,rgba(255,195,186,.17),rgba(10,24,32,.6))}
+  .card.rooster{background:linear-gradient(180deg,rgba(162,225,116,.18),rgba(10,24,32,.6))}
+  .art{height:630px;display:flex;align-items:center;justify-content:center}
+  .art svg{width:405px;height:auto;max-height:630px;filter:drop-shadow(0 18px 0 rgba(0,0,0,.25));animation:tinyBreathe 2.8s ease-in-out infinite}
+  @keyframes tinyBreathe{0%,100%{transform:rotate(-1.5deg) translateY(0)}50%{transform:rotate(1.5deg) translateY(-7px)}}
+  h2{margin:8px 0 5px;font-size:53px;color:#ffd767;letter-spacing:2px}
+  .tag{display:inline-block;padding:6px 18px;border-radius:999px;background:#0a151c;border:2px solid #48606b;font-size:25px;font-weight:800;color:#c8e3e8}
+  p{margin:10px 0 0;font-size:27px;line-height:1.5;color:#d1e4e8}
+  .foot{margin:28px 0 0;text-align:center;color:#95b7c0;font-size:25px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>《救救小鸡》新角色</h1>
+  <p class="sub">同一种粗描边＋圆滚滚风格，小鸡的爸爸妈妈来啦</p>
+  <div class="row">
+    <div class="card hen"><div class="art" id="henArt"></div><h2>母鸡</h2><div class="tag">妈妈鸡</div><p>红鸡冠、圆孕肚<br>怀里一颗暖暖的爱心</p></div>
+    <div class="card rooster"><div class="art" id="roosterArt"></div><h2>公鸡</h2><div class="tag">老魔豆鸡</div><p>绿豆头、两片豆芽<br>两撇淘气的小胡子</p></div>
+  </div>
+  <p class="foot">🐔 点螺丝 · 同色消 · 拆木板 · 救小鸡 🐔</p>
+</div>
+<script src="art.js?v=5"></script>
+<script>
+  document.getElementById('henArt').innerHTML = Art.gooseSvg('preview-hen', { look: 'mom' });
+  document.getElementById('roosterArt').innerHTML = Art.gooseSvg('preview-rooster', { look: 'dad' });
+</script>
+</body>
+</html>
