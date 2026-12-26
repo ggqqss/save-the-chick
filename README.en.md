@@ -2,6 +2,8 @@
 
 🌐 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md)
 
+**This project may NOT be used for any commercial purpose, in any form or by any means.**
+
 
 **You can play solo.** This is a fully offline H5 mini-game: tap a screw → two neighboring screws of the same color cancel out → remove every plank → rescue the chick. The game, its sound effects, and your saved progress are all local to your device; no login, internet connection, or server is needed. After the first load, it works offline, and once installed as a PWA, it can open in its own window.
 
@@ -62,4 +64,4 @@ Oh, and there’s a mysterious little mechanic in this game—see if you can fin
 
 ---
 
-Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md) · [CONTRIBUTORS.md](CONTRIBUTORS.md) · [MIT License](LICENSE)
+Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md) · [CONTRIBUTORS.md](CONTRIBUTORS.md) · [Non-Commercial License](LICENSE)

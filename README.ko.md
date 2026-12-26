@@ -2,6 +2,8 @@
 
 🌐 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md)
 
+**이 프로젝트는 어떤 형태로도 상업적으로 이용할 수 없습니다.**
+
 
 **오프라인으로 즐길 수 있습니다.** 완전한 오프라인 H5 미니 게임입니다. 나사를 누르면 → 앞뒤로 이웃한 같은 색 두 개가 사라지고 → 나무판을 모두 떼어 내면 → 병아리를 구출합니다. 게임, 효과음, 진행 저장 데이터는 모두 이 기기 안에서 처리되며, 로그인하거나 인터넷에 연결하거나 서버를 이용할 필요가 없습니다. 처음 한 번 불러온 뒤에는 오프라인에서도 플레이할 수 있고, PWA로 설치하면 별도 창으로 실행할 수 있습니다.
 
@@ -62,4 +64,4 @@ PWA는 브라우저에 설치하는 웹 앱으로, **네이티브 프로그램�
 
 ---
 
-기여를 환영합니다: [CONTRIBUTING.md](CONTRIBUTING.md) · [CONTRIBUTORS.md](CONTRIBUTORS.md) · [MIT License](LICENSE)
+기여를 환영합니다: [CONTRIBUTING.md](CONTRIBUTING.md) · [CONTRIBUTORS.md](CONTRIBUTORS.md) · [Non-Commercial License](LICENSE)

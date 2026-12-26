@@ -2,6 +2,8 @@
 
 🌐 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md)
 
+**不可以以任何方式用于商业。**
+
 
 **可以单机游玩。** 这是纯离线的 H5 小游戏：点螺丝 → 前后相邻两颗同色消掉 → 拆光木板 → 救出小鸡。游戏、音效和进度存档都在本机运行，不需要登录、联网或服务器；第一次加载后断网也能玩，装成 PWA 后可以独立窗口启动。
 
@@ -57,4 +59,4 @@ PWA 是浏览器安装的网页应用，**不是原生程序**（没有 .exe / .
 
 ---
 
-欢迎参与贡献：[CONTRIBUTING.md](CONTRIBUTING.md) · 贡献者名册：[CONTRIBUTORS.md](CONTRIBUTORS.md) · 许可证：[MIT](LICENSE)
+欢迎参与贡献：[CONTRIBUTING.md](CONTRIBUTING.md) · 贡献者名册：[CONTRIBUTORS.md](CONTRIBUTORS.md) · 许可证：[非商业许可](LICENSE)

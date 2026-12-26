@@ -29,6 +29,6 @@ python3 -m http.server 8766
 
 ## How to contribute (English)
 
-Everyone with an idea is welcome — you do not need to be a programmer. Open an Issue for a bug, a feature idea, a translation fix or playtest feedback. Fork the repo and send a Pull Request for code or content changes. By contributing, you agree your work is published under the MIT License. Add your name to `CONTRIBUTORS.md` if your idea or change is accepted.
+Everyone with an idea is welcome — you do not need to be a programmer. Open an Issue for a bug, a feature idea, a translation fix or playtest feedback. Fork the repo and send a Pull Request for code or content changes. By contributing, you agree your work is shared under the project's non-commercial license (see LICENSE). Add your name to `CONTRIBUTORS.md` if your idea or change is accepted.
 
 No build step is needed: serve `savetheduck/` with `python3 -m http.server 8766` (or open `index.html`), run `node --check` on the JS files, and test a stage in a real browser. Please never add original-game assets; everything here is redrawn/rewritten. When changing game text, update both the Chinese source and the i18n dictionaries. Do not edit the author's personal note unless you are the author.

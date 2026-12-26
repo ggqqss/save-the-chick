@@ -2,6 +2,8 @@
 
 🌐 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md)
 
+**本プロジェクトは、いかなる形態・方法であっても商業利用を禁止します。**
+
 
 **オフラインで遊べます。** これは完全オフラインの H5 ミニゲームです。ネジをタップ → 隣り合う同じ色の 2 本が消える → 板をすべて外す → ひよこを救出、という流れで遊びます。ゲームも効果音も進行状況のセーブデータも、すべて端末内で完結し、ログインもネット接続もサーバーも一切不要です。初回読み込み後はオフラインでも遊べ、PWA としてインストールすれば独立したウィンドウで起動できます。
 
@@ -59,4 +61,4 @@ PWA はブラウザからインストールできるウェブアプリで、**�
 
 ---
 
-コントリビュート歓迎：[CONTRIBUTING.md](CONTRIBUTING.md) · [CONTRIBUTORS.md](CONTRIBUTORS.md) · [MIT License](LICENSE)
+コントリビュート歓迎：[CONTRIBUTING.md](CONTRIBUTING.md) · [CONTRIBUTORS.md](CONTRIBUTORS.md) · [Non-Commercial License](LICENSE)
