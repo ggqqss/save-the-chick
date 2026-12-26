@@ -210,6 +210,7 @@ button:focus-visible { outline: 5px solid #ffe36a; outline-offset: 5px; }
   font-size: 22px; line-height: 1.15; font-weight: 800; color: #ffe2a0;
   -webkit-text-stroke: 3px rgba(8,16,22,.82); paint-order: stroke fill;
 }
+#langSelect { max-width: 190px; padding: 9px 12px; border-radius: 12px; border: 1px solid #6e8b96; background: #132a34; color: #ffe2a0; font: 700 19px/1.2 inherit; cursor: pointer; }
 .play-gear { left: 38px; top: 62px; }
 .hint-btn {
   position: absolute; right: 38px; top: 62px; height: 78px; padding: 0 24px 0 17px;

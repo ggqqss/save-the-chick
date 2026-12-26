@@ -631,6 +631,11 @@
     const html = modalHead(inGame ? '暂停' : '设置') +
       '<div class="toggle-row"><div>静音 <small>打开后关闭全部音效和主题背景音乐（右上角 ♪ 也能切换）</small></div>' +
       '<button class="switch ' + (!save.sound ? 'on' : '') + '" data-action="toggle-sound" aria-label="静音开关" aria-pressed="' + (!save.sound) + '"></button></div>' +
+      '<div class="toggle-row"><div>🌐 Language <small>界面语言 · 切换后自动刷新</small></div>' +
+      '<select id="langSelect" aria-label="Language">' +
+      [['zh', '简体中文'], ['en', 'English'], ['ja', '日本語'], ['ko', '한국어'], ['ru', 'Русский']].map(function (l) {
+        return '<option value="' + l[0] + '"' + ((window.DSHI18N ? window.DSHI18N.current() : 'zh') === l[0] ? ' selected' : '') + '>' + l[1] + '</option>';
+      }).join('') + '</select></div>' +
       '<div class="toggle-row"><div>锁住的钉子提示 <small>' + (save.lockedHints ? '显示小锁标记；点到被压住的钉子正常提示' : '已隐藏小锁；误点被压住的钉子会变红并左右晃动') + '</small></div>' +
       '<button class="switch ' + (save.lockedHints ? 'on' : '') + '" data-action="toggle-lock-hint" aria-label="锁住的钉子提示显示或隐藏" aria-pressed="' + save.lockedHints + '"></button></div>' +
       '<div class="toggle-row"><div>我的进度 <small>只保存在这台设备的浏览器里</small></div><b style="color:#ffd15a">第 ' + save.cycle + '/' + TOTAL_CYCLES + ' 周期 · 救 ' + rescuedTotal() + ' · 烤 ' + roastTotal() + '</b></div>' +
