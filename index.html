@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0c161d">
+  <meta name="description" content="救救小鸡 · 拧螺丝救小鸡的仿制可玩版">
+  <title>救救小鸡 · 仿制可玩版</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="pwa-icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body>
+  <div id="viewport">
+    <main id="stage" aria-label="救救小鸡 仿制可玩版">
+      <canvas id="game" width="1080" height="1920" aria-hidden="true"></canvas>
+
+      <!-- ================= 首页 ================= -->
+      <section id="home" class="layer" aria-label="首页">
+        <button class="round-btn gear-btn" id="homeSettings" aria-label="设置" title="设置">⚙</button>
+        <button class="round-btn sound-btn" id="homeSound" aria-label="声音开关" title="声音开关">♪</button>
+        <div id="homeFx" class="home-fx" aria-hidden="true"></div>
+
+        <h1 class="logo" aria-label="救救小鸡">
+          <span class="l1">救</span><span class="l2">救</span><span class="l3">小</span><span class="l4">鸡</span>
+        </h1>
+
+        <div class="hero-goose" id="heroGoose" aria-hidden="true"></div>
+        <div class="hero-pigeon" id="heroPigeon" aria-hidden="true"></div>
+
+        <div id="levelPill" class="level-pill" aria-live="polite">
+          <span class="lp-shine"></span>
+          <span id="levelPillText">第 1 关</span>
+        </div>
+        <div id="homeStats" class="home-stats">已救 0 只 · 已烤 0 只</div>
+
+        <button id="startBtn" class="start-btn" aria-label="开始游戏">
+          <span class="start-fill"></span><span class="start-text">开始游戏</span>
+        </button>
+
+        <div class="home-tools">
+          <button class="home-tool roast" id="btnRoastHome" aria-label="打开烤鸡仓">
+            <span class="ht-ico">🍗</span><b>烤鸡仓</b><span class="ht-val"><b id="homeRoastCount">0</b> 只</span>
+          </button>
+          <button class="home-tool collect" id="btnCollectionHome" aria-label="打开收藏室">
+            <span class="ht-ico">✨</span><b>收藏室</b><span class="ht-val"><b id="homeCollectionCount">0</b> / <span id="homeCollectionTotal">18</span></span>
+          </button>
+        </div>
+
+        <div class="home-links">
+          <button id="homeTutorial">妈妈教程</button>
+          <span class="link-dot">·</span>
+          <button id="homeHelp">玩法说明</button>
+          <span class="link-dot">·</span>
+          <button id="homeWarehouseLink">烤鸡仓</button>
+          <span class="link-dot">·</span>
+          <button id="homeCollectionLink">收藏室</button>
+          <span class="link-dot">·</span>
+          <button id="homeArchivesLink">周期档案</button>
+        </div>
+        <div class="home-note">每周期 10000 关 · 共 8 周期 · 无广告 · 存档在本地</div>
+      </section>
+
+      <!-- ================= 闯关界面 ================= -->
+      <section id="play" class="layer hidden" aria-label="游戏">
+        <div class="hud">
+          <div class="level-title" id="levelTitle">关卡 1</div>
+          <div class="progress-row" aria-label="救助进度">
+            <span id="progressPct">0%</span>
+            <div class="progress-track"><div id="progressFill"></div></div>
+            <span class="progress-duck" aria-hidden="true">🦆</span>
+          </div>
+          <div id="levelName" class="level-name">交叉木板</div>
+          <div id="themeHint" class="theme-hint"></div>
+        </div>
+
+        <button class="round-btn gear-btn play-gear" id="playGear" aria-label="暂停与设置" title="暂停与设置">⚙</button>
+        <button class="hint-btn" id="hintBtn" aria-label="提示" title="提示"><span>💡</span>提示</button>
+        <button class="passcoin-btn" id="btnPassCoin" aria-label="使用通关币直接通过本关" title="1 枚通关币直接通过本关"><span>🎫</span>通关币 ×<b id="passCoinCount">0</b></button>
+
+        <div class="bottom-tools">
+          <button class="tool-btn gold-tool clear-tool" id="btnClear" aria-label="使用消除道具">
+            <span class="tool-badge" id="clearCount">×3</span>
+            <svg class="tool-ico star-ico" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M47 5 L59 32 L88 28 L70 50 L85 75 L56 69 L42 94 L35 65 L7 62 L29 43 Z"
+                    fill="#ffe65d" stroke="#3b230b" stroke-width="7" stroke-linejoin="round"/>
+              <path d="M48 17 L55 36 L74 34 L62 48 L71 64 L53 59 L43 75 L40 56 L23 54 L37 42 Z"
+                    fill="#ffb821" opacity=".55"/>
+              <rect x="54" y="62" width="18" height="40" rx="8" transform="rotate(-27 54 62)"
+                    fill="#1e8bd6" stroke="#3b230b" stroke-width="6"/>
+            </svg>
+            <span class="tool-label">消除</span>
+          </button>
+
+          <div class="slot-indicator" id="slotIndicator" aria-label="本关卡槽数量">
+            <span class="slot-k">本关</span>
+            <span class="slot-n" id="slotInfo">卡槽 3 格</span>
+            <small id="slotRule">多解 · 相邻同色</small>
+          </div>
+
+          <button class="tool-btn gold-tool shuffle-tool" id="btnShuffle" aria-label="使用打乱道具">
+            <span class="tool-badge" id="shuffleCount">×3</span>
+            <svg class="tool-ico shuffle-ico" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M25 26 C63 19 80 30 74 44 C68 59 37 51 24 67 C17 77 34 82 52 78"
+                    fill="none" stroke="#35200a" stroke-width="22" stroke-linecap="round"/>
+              <path d="M25 26 C63 19 80 30 74 44 C68 59 37 51 24 67 C17 77 34 82 52 78"
+                    fill="none" stroke="#e95c20" stroke-width="12" stroke-linecap="round"/>
+              <path d="M52 78 L77 82 L61 58 Z" fill="#ffe65d" stroke="#35200a" stroke-width="7" stroke-linejoin="round"/>
+            </svg>
+            <span class="tool-label">打乱</span>
+          </button>
+        </div>
+
+        <div id="coach" class="coach hidden" role="note">
+          <span id="coachText">点一下黄色螺丝</span>
+          <span class="coach-arrow" id="coachArrow">▼</span>
+        </div>
+        <div id="dadEvent" class="dad-event hidden" aria-live="polite">
+          <div id="dadAvatar" class="dad-avatar" aria-hidden="true"></div>
+          <div id="dadBubble" class="dad-bubble">老魔豆鸡来偷钉子啦！</div>
+        </div>
+        <div id="rescueLayer" class="rescue-layer hidden" aria-live="assertive">
+          <div id="rescueCast" class="rescue-cast"></div>
+        </div>
+      </section>
+
+      <!-- ================= 成功 / 失败 ================= -->
+      <section id="successOverlay" class="overlay hidden" aria-label="解救成功">
+        <div class="success-bg"></div>
+        <div class="success-ribbon"><span>解救成功</span></div>
+        <div class="success-rays" aria-hidden="true"></div>
+        <div class="success-duck" id="successDuck" aria-hidden="true"></div>
+        <div class="success-name" id="successName">白羽鸡</div>
+        <div class="success-sub" id="successSub">第 1 只小鸡得救了</div>
+        <div class="success-time" id="successTime">⏱ 本关用时 0.0 秒</div>
+        <div class="success-progress" id="successProgress">
+          <div class="sp-label" id="successProgressLabel">特殊鸡收藏 0 / 8</div>
+          <div class="sp-track"><i id="successProgressFill"></i></div>
+        </div>
+        <button class="success-home-btn" id="btnHomeFromSuccess">回首页</button>
+        <button class="success-book-btn" id="btnBookFromSuccess"><span>✨</span>收藏室</button>
+        <button class="success-share-btn" id="btnShareFromSuccess"><span>↗</span>分享</button>
+        <button class="success-next-btn" id="btnNext">下一关</button>
+      </section>
+
+      <section id="loseOverlay" class="overlay hidden" aria-label="挑战失败">
+        <div class="lose-card">
+          <div class="lose-roast" id="loseDuck" aria-hidden="true"></div>
+          <div class="lose-title" id="loseTitle">烤熟了！</div>
+          <div class="lose-desc" id="loseDesc">这只小鸡没救下来。</div>
+          <div class="lose-stamp" id="loseStamp">已记入烤鸡仓</div>
+          <div class="lose-actions">
+            <button class="lose-btn ghost" id="btnLoseHome">回首页</button>
+            <button class="lose-btn revive" id="btnLoseRevive">💗 复活币 ×0</button>
+            <button class="lose-btn primary" id="btnLoseRetry">再来一只</button>
+          </div>
+          <button class="lose-warehouse" id="btnLoseWarehouse">查看烤鸡仓 →</button>
+        </div>
+      </section>
+
+      <!-- ================= 通用弹窗 ================= -->
+      <div id="modalWrap" class="overlay hidden" role="dialog" aria-modal="true">
+        <div id="modalCard" class="modal-card"></div>
+      </div>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+    <div id="desktopTag" aria-hidden="true">救救小鸡 <b>·</b> 仿制可玩版</div>
+  </div>
+  <script src="generator.js?v=8"></script>
+  <script src="art.js?v=8"></script>
+  <script src="game.js?v=8"></script>
+  <script>
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
