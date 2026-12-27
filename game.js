@@ -1355,8 +1355,7 @@
     let target = null;
     for (const b of game.boards) for (const n of b.nails) if (n.id === game.coach.nailId) target = n;
     if (!target || target.state !== 'board') { hideCoach(); return; }
-    const p0 = nailWorld(game.boards[target.boardId], target);
-    const p = tiltViewPoint(p0.x, p0.y);
+    const p = nailWorld(game.boards[target.boardId], target);
     els.coachText.textContent = game.coach.text;
     els.coach.classList.remove('hidden');
     els.coach.style.left = clamp(p.x - 180, 18, 702) + 'px';
@@ -1719,6 +1718,11 @@
   /* ------------------------------------------------------------------
      螺丝点击、飞行和木板摆动
      ------------------------------------------------------------------ */
+  function hingeRestAngle(h) {
+    // 屏幕竖直时重力朝下(0,1)；手机左右倾斜时重力在屏幕平面的分量跟着变。
+    const gx = tiltState.x * 2.2, gy = 1 - tiltState.y * 0.25;
+    return Math.atan2(gy, gx) - Math.atan2(-h.ny, -h.nx);
+  }
   function startSwing(b) {
     const n = b.nails.find(function (x) { return x.state === 'board'; });
     if (!n) return;
@@ -1726,7 +1730,8 @@
     const wx = n.x * Math.cos(cur) - n.y * Math.sin(cur);
     const wy = n.x * Math.sin(cur) + n.y * Math.cos(cur);
     const pivotX = b.x + wx, pivotY = b.y + wy;
-    let target = -Math.PI / 2 - Math.atan2(n.y, n.x);
+    b.hinge = { pivotX: pivotX, pivotY: pivotY, nx: n.x, ny: n.y };
+    let target = hingeRestAngle(b.hinge);
     target += Math.round((cur - target) / TAU) * TAU;
     let delta = target - cur;
     if (Math.abs(delta) < 0.05) delta = delta >= 0 ? 0.05 : -0.05;
@@ -1783,7 +1788,7 @@
     game.hint = null;
     const slotIndex = Math.min(game.maxSlots - 1, game.slots.length + game.flights.length);
     game.flights.push({
-      nailId: n.id, color: n.color, fromX: w.x, fromY: w.y, t: 0, dur: 0.64,
+      nailId: n.id, color: n.color, fromX: w.x, fromY: w.y, t: 0, dur: 0.96,
       targetY: slotY(slotIndex), spin: 5.6 * (n.id % 2 ? 1 : -1),
     });
     if (b.remaining === 1) { startSwing(b); sfx('creak'); }
@@ -1795,16 +1800,30 @@
 
   function flightPosition(f) {
     const k = clamp(f.t / f.dur, 0, 1);
-    let x = f.fromX, y = f.fromY;
-    if (k < 0.16) {
-      y = f.fromY - 18 * Math.sin((k / 0.16) * Math.PI);
-    } else {
-      const u = (k - 0.16) / 0.84;
-      x = f.fromX + (540 - f.fromX) * easeOutCubic(Math.min(1, u / 0.42));
-      if (u > 0.32) {
-        const v = (u - 0.32) / 0.68;
-        y = f.fromY + (f.targetY - f.fromY) * Math.pow(v, 1.8);
+    const side = f.fromX < 540 ? -1 : 1;
+    const ramp = function (px) { return 977 + ((px < 540 ? px : 1080 - px) + 20) * (346 / 498); };
+    const contactX = side < 0 ? clamp(f.fromX, 40, 478) : clamp(f.fromX, 602, 1040);
+    const endX = side < 0 ? 478 : 602;
+    let x, y;
+    if (f.fromY < ramp(contactX)) {
+      if (k < 0.18) {
+        const u = k / 0.18;
+        x = f.fromX + (contactX - f.fromX) * u;
+        y = f.fromY + (ramp(contactX) - f.fromY) * (u * u);
+      } else if (k < 0.64) {
+        const u = (k - 0.18) / 0.46;
+        x = contactX + (endX - contactX) * (u * u);
+        y = ramp(x);
+      } else {
+        const u = (k - 0.64) / 0.36;
+        x = endX + (540 - endX) * Math.min(1, u * 2.4);
+        y = ramp(endX) + (f.targetY - ramp(endX)) * Math.pow(u, 1.8);
       }
+    } else {
+      // 已在坡口下方：直接落入中央槽。
+      const u = clamp((k - 0.16) / 0.84, 0, 1);
+      x = f.fromX + (540 - f.fromX) * Math.min(1, u / 0.48);
+      y = f.fromY + (f.targetY - f.fromY) * Math.pow(u, 1.8);
     }
     return { x: x, y: y, rot: f.spin * easeOutCubic(k) };
   }
@@ -1867,6 +1886,14 @@
         b.x = sw.pivotX - (sw.nx * c - sw.ny * s);
         b.y = sw.pivotY - (sw.nx * s + sw.ny * c);
         if (k >= 1) { b.swing = null; if (b.remaining === 1) b.mode = 'loose'; }
+      }
+      if (b.mode === 'loose' && b.hinge && b.remaining === 1) {
+        let cur = rad(b.angle), want = hingeRestAngle(b.hinge);
+        want += Math.round((cur - want) / TAU) * TAU;
+        const ang = cur + (want - cur) * Math.min(1, dt * 6.5);
+        b.angle = ang * 180 / Math.PI;
+        b.x = b.hinge.pivotX - (b.hinge.nx * Math.cos(ang) - b.hinge.ny * Math.sin(ang));
+        b.y = b.hinge.pivotY - (b.hinge.nx * Math.sin(ang) + b.hinge.ny * Math.cos(ang));
       }
       if (b.fall) {
         const f = b.fall;
@@ -2052,7 +2079,7 @@
   function eventPoint(e) {
     const r = canvas.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
-    return tiltToGamePoint(x, y);
+    return { x: x, y: y };
   }
 
   function getNailAt(x, y) {
@@ -2500,10 +2527,6 @@
       game.bgScene = sc;
     }
     c.drawImage(game.bgScene, 0, 0);
-    c.save();
-    c.translate(TILT_PIVOT_X + tiltState.x * 16, TILT_PIVOT_Y + tiltState.y * 18);
-    c.rotate(rad(tiltAngleDeg()));
-    c.translate(-TILT_PIVOT_X, -TILT_PIVOT_Y);
 
     const ordered = game.boards.slice().sort(function (a, b) { return a.layer - b.layer || a.id - b.id; });
     const layerOrder = [];
@@ -2598,7 +2621,6 @@
       }
       c.restore();
     }
-    c.restore();
   }
 
   /* ------------------------------------------------------------------
@@ -2703,9 +2725,8 @@
 
     // 低端机：画布从 1080×1920 降到 720×1280，并锁 30fps；所有坐标仍按 1080 设计稿写。
     // 从中学到中端手机开始做：不再为低端机把画布/关卡砍半；只对明确极低内存设备降级。
-    lowPower = (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 2) ||
-      /Android|HarmonyOS|Mobile|iPhone|iPad/i.test(navigator.userAgent || '') || (navigator.maxTouchPoints || 0) > 1;
-    renderScale = lowPower ? 2 / 5 : 1;
+    lowPower = typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 2;
+    renderScale = lowPower ? 2 / 3 : 1;
     if (renderScale !== 1) {
       canvas.width = Math.round(W * renderScale);
       canvas.height = Math.round(H * renderScale);
@@ -2750,6 +2771,7 @@
     getAccessibleNails: getAccessibleNails,
     nailIsBlocked: nailIsBlocked,
     nailWorld: nailWorld,
+    flightPosition: flightPosition,
     slotY: slotY,
     useHint: useHint,
     useClear: useClear,

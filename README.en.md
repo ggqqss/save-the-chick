@@ -1,6 +1,8 @@
-# Save the Chick · Mom’s Special Edition (v18)
+# Save the Chick · Mom’s Special Edition (v19)
 
 🌐 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md)
+
+**v19 update: full 1080×1920 quality restored + real gravity tilt.** A plank held by one nail now swings around that nail as you tilt the phone (no longer the whole screen). Nails fall onto the side ramps, roll to the centre and drop into the unchanged slots. The link is now the stable GitHub Pages site.
 
 **v18 update: stacking fix + frame-rate work.** Nails now obey actual paint order — if a front board or nail cap covers them, they stay untappable until that blocker is cleared. Phone builds cache board/screw sprites, render at 432×768 and cap at 30fps. The mom link is the silent build (no SFX or music); this repo keeps the full sound edition. [CHANGELOG.md](CHANGELOG.md)
 
@@ -34,7 +36,7 @@ The same PWA supports all four operating systems. After downloading, extract the
 
 A PWA is a web app installed by a browser, **not a native program** (there is no .exe / .dmg / .apk / .hap). Installation and the first load require an internet connection; once installed, you can play offline. You will lose your saved progress if you switch browsers or domains, or clear site data.
 
-## Game Specifications (v18)
+## Game Specifications (v19)
 
 - **Type**: fully offline H5 Canvas mini-game; no network required; progress, collection, recipes, and the ledger are stored in localStorage
 - **Levels**: a single linear progression; 10,000 levels per cycle, 8 cycles in total (80,000 levels)
@@ -63,7 +65,7 @@ Oh, and there’s a mysterious little mechanic in this game—see if you can fin
 
 - [Game Installation Guide (Windows / macOS / Android / HarmonyOS)](install.html)
 - [Complete Development Guide](DEV-README.md)
-- [v18 Regression Report](QA-REPORT-v18.md)
+- [v19 Regression Report](QA-REPORT-v19.md)
 - For the platform packages’ SHA-256 checksums, see `SHA256SUMS.txt`; for the general main package, see `救救小鸡-仿制版.zip`.
 
 ---
