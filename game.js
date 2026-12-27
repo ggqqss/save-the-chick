@@ -170,6 +170,12 @@
   const boardSpriteCache = new Map();
   const screwSpriteCache = new Map();
   const lockSpriteCache = new Map();
+  const SILENT_MODE = (function () {
+    try {
+      if (/[?&]silent=1(?:&|$)/.test(location.search)) localStorage.setItem('stc-silent', '1');
+      return localStorage.getItem('stc-silent') === '1';
+    } catch (e) { return /[?&]silent=1(?:&|$)/.test(location.search); }
+  })();
 
   /* ------------------------------------------------------------------
      基础工具
@@ -371,7 +377,8 @@
       if (Array.isArray(o.economyLog)) {
         s.economyLog = o.economyLog.filter(function (e) { return e && typeof e === 'object' && typeof e.kind === 'string'; }).slice(-2000);
       }
-      s.sound = o.sound !== false;
+    if (SILENT_MODE) s.sound = false;
+    else s.sound = o.sound !== false;
       s.lockedHints = o.lockedHints !== false;
       s.tilt = o.tilt !== false;
       if (o.recipes && typeof o.recipes === 'object') {
@@ -566,6 +573,7 @@
      ------------------------------------------------------------------ */
   let actx = null;
   function getAudio() {
+    if (SILENT_MODE) return null;
     if (!save || !save.sound) return null;
     try {
       if (!actx) {
@@ -664,6 +672,7 @@
     }
   }
   function startBgm(themeKey) {
+    if (SILENT_MODE) return;
     if (!BGM_TRACKS[themeKey] || !save || !save.sound || screen !== 'game') return;
     if (bgmTimer) clearInterval(bgmTimer);
     bgmTheme = themeKey; bgmStep = 0; bgmNext = 0; bgmScheduled = 0;
@@ -2706,6 +2715,7 @@
   }
 
   function init() {
+    if (SILENT_MODE) document.documentElement.classList.add('silent-mode');
     const ids = [
       'stage', 'game', 'home', 'play', 'homeSettings', 'homeSound', 'homeFx', 'heroGoose', 'heroPigeon',
       'diffRow', 'levelPill', 'levelPillText', 'homeStats', 'startBtn', 'homeHelp',

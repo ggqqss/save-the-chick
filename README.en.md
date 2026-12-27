@@ -1,4 +1,4 @@
-# Save the Chick · Mom’s Special Edition (v19)
+# Save the Chick · Mom’s Special Edition (v20)
 
 🌐 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md)
 
@@ -36,7 +36,7 @@ The same PWA supports all four operating systems. After downloading, extract the
 
 A PWA is a web app installed by a browser, **not a native program** (there is no .exe / .dmg / .apk / .hap). Installation and the first load require an internet connection; once installed, you can play offline. You will lose your saved progress if you switch browsers or domains, or clear site data.
 
-## Game Specifications (v19)
+## Game Specifications (v20)
 
 - **Type**: fully offline H5 Canvas mini-game; no network required; progress, collection, recipes, and the ledger are stored in localStorage
 - **Levels**: a single linear progression; 10,000 levels per cycle, 8 cycles in total (80,000 levels)
@@ -65,7 +65,7 @@ Oh, and there’s a mysterious little mechanic in this game—see if you can fin
 
 - [Game Installation Guide (Windows / macOS / Android / HarmonyOS)](install.html)
 - [Complete Development Guide](DEV-README.md)
-- [v19 Regression Report](QA-REPORT-v19.md)
+- [v20 Regression Report](QA-REPORT-v19.md)
 - For the platform packages’ SHA-256 checksums, see `SHA256SUMS.txt`; for the general main package, see `救救小鸡-仿制版.zip`.
 
 ---

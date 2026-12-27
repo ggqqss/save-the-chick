@@ -1,14 +1,14 @@
 /* 救救小鸡 PWA：联网优先，断网用应用壳缓存。离线也能继续玩。 */
-const CACHE = 'save-the-chick-v19-shell-1';
+const CACHE = 'save-the-chick-v20-shell-1';
 const SHELL = [
   './',
   './index.html',
-  './styles.css?v=19',
-  './generator.js?v=19',
-  './art.js?v=19',
-  './i18n-data.js?v=19',
-  './i18n.js?v=19',
-  './game.js?v=19',
+  './styles.css?v=20',
+  './generator.js?v=20',
+  './art.js?v=20',
+  './i18n-data.js?v=20',
+  './i18n.js?v=20',
+  './game.js?v=20',
   './favicon.svg',
   './manifest.webmanifest',
   './install.html',

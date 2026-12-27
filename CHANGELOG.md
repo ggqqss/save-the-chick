@@ -1,6 +1,15 @@
 # 更新日志
 
 
+## v20 —— 2026-12-27
+
+### 同一个稳定可安装链接，给妈妈静音
+
+- 新增 `?silent=1` 静音模式：打开一次后把标记存进本地存储；安装到桌面、从标准 start_url 重开也继续无声。
+- 静音模式强制 `sound=false`，`getAudio`/`startBgm` 短路，并隐藏声音开关（`html.silent-mode` CSS）。
+- 不带参数的地址、仓库默认仍是**音效 + 音乐完整版**。
+- 稳定入口用 GitHub Pages：Service Worker active、`installabilityErrors=[]`，不再依赖会断线的 Serveo。
+
 ## v19 —— 2026-12-27
 
 ### 1. 恢复原画质（撤销压缩）
