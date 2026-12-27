@@ -1,6 +1,8 @@
-# 救救小鸡 · 妈妈特别版（v16：中文 / English / 日本語 / 한국어 / Русский）
+# 救救小鸡 · 妈妈特别版（v17：体感倾斜 + 中文 / English / 日本語 / 한국어 / Русский）
 
-界面内置语言切换（设置 → 🌐 Language，默认简体中文），同步支持 en / ja / ko / ru；文档有 [English](README.en.md) / [日本語](README.ja.md) / [한국어](README.ko.md) / [Русский](README.ru.md) 译本。欢迎参与贡献（[CONTRIBUTING.md](CONTRIBUTING.md) · 非商业许可）。
+**v17 新增：体感倾斜。** 设置里新增「📱 体感倾斜」开关（默认开启）。首次读数为握持基准；倾斜手机时，木板、螺丝、绳结和卡槽会跟着握持方向轻微偏转，点击命中同步。关闭再开启可重新校准。
+
+界面内置语言切换（设置 → 🌐 Language，默认简体中文），同步支持 en / ja / ko / ru；文档有 [English](README.en.md) / [日本語](README.ja.md) / [한국어](README.ko.md) / [Русский](README.ru.md) 译本。欢迎参与贡献（[CONTRIBUTING.md](CONTRIBUTING.md) · MIT License）。
 
 > **妈，先记住一句话：轻轻点屏幕就行，不要用力甩手机！** 这个游戏不用摇、不用甩。
 

@@ -161,6 +161,12 @@
   let renderScale = 1;
   let lowPower = false;
   let lastDraw = 0;
+  const TILT_PIVOT_X = 540, TILT_PIVOT_Y = 840;
+  const tiltState = {
+    tx: 0, ty: 0, x: 0, y: 0,
+    baseBeta: 0, baseGamma: 0, hasReading: false,
+    listening: false, supported: false, permission: 'unknown', lastAt: 0,
+  };
 
   /* ------------------------------------------------------------------
      基础工具
@@ -176,6 +182,72 @@
     stage.style.top = Math.round((vh - H * s) / 2) + 'px';
   }
 
+  /* 手机握持方向 → 整块木板区轻微偏转（画布和命中坐标共用同一变换）。 */
+  function tiltAngleDeg() { return tiltState.x * 4.8 + tiltState.y * 1.2; }
+  function tiltViewPoint(x, y) {
+    const a = rad(tiltAngleDeg()), cs = Math.cos(a), sn = Math.sin(a);
+    const dx = x - TILT_PIVOT_X, dy = y - TILT_PIVOT_Y;
+    return {
+      x: TILT_PIVOT_X + tiltState.x * 16 + dx * cs - dy * sn,
+      y: TILT_PIVOT_Y + tiltState.y * 18 + dx * sn + dy * cs,
+    };
+  }
+  function tiltToGamePoint(x, y) {
+    const a = rad(tiltAngleDeg()), cs = Math.cos(a), sn = Math.sin(a);
+    const dx = x - TILT_PIVOT_X - tiltState.x * 16;
+    const dy = y - TILT_PIVOT_Y - tiltState.y * 18;
+    return { x: TILT_PIVOT_X + dx * cs + dy * sn, y: TILT_PIVOT_Y - dx * sn + dy * cs };
+  }
+  function onDeviceOrientation(e) {
+    if (!save || save.tilt === false) return;
+    const beta = Number(e.beta), gamma = Number(e.gamma);
+    if (!Number.isFinite(beta) || !Number.isFinite(gamma)) return;
+    if (!tiltState.hasReading) {
+      tiltState.baseBeta = beta; tiltState.baseGamma = gamma;
+      tiltState.hasReading = true;
+    }
+    tiltState.tx = clamp((gamma - tiltState.baseGamma) / 26, -1, 1);
+    tiltState.ty = clamp((beta - tiltState.baseBeta) / 28, -1, 1);
+    tiltState.lastAt = Date.now();
+  }
+  function addTiltListener() {
+    if (!window.DeviceOrientationEvent) return false;
+    if (!tiltState.listening) {
+      window.addEventListener('deviceorientation', onDeviceOrientation, { passive: true });
+      tiltState.listening = true;
+    }
+    tiltState.supported = true;
+    return true;
+  }
+  function enableTiltSensor(userGesture) {
+    if (!save || save.tilt === false) return false;
+    if (!window.DeviceOrientationEvent) { tiltState.supported = false; return false; }
+    if (tiltState.listening) return true;
+    if (typeof window.DeviceOrientationEvent.requestPermission === 'function') {
+      if (!userGesture || tiltState.permission === 'denied') return true;
+      try {
+        window.DeviceOrientationEvent.requestPermission().then(function (result) {
+          tiltState.permission = result;
+          if (result === 'granted') addTiltListener();
+          else if (result === 'denied') showToast('没有获得方向传感器权限，请到浏览器设置允许后重试', 2600);
+        }).catch(function () {});
+      } catch (e) {}
+      return true;
+    }
+    tiltState.permission = 'granted';
+    return addTiltListener();
+  }
+  function updateTilt(dt) {
+    if (!save || save.tilt === false) {
+      tiltState.tx = 0; tiltState.ty = 0;
+    }
+    const k = Math.min(1, dt * 11);
+    tiltState.x += (tiltState.tx - tiltState.x) * k;
+    tiltState.y += (tiltState.ty - tiltState.y) * k;
+    if (Math.abs(tiltState.x) < 0.0005) tiltState.x = 0;
+    if (Math.abs(tiltState.y) < 0.0005) tiltState.y = 0;
+  }
+
   function showToast(msg, ms) {
     els.toast.textContent = msg;
     els.toast.classList.add('show');
@@ -185,7 +257,7 @@
 
   function blankSave() {
     return {
-      v: 4, difficulty: 'normal', cycle: 1,
+      v: 4, difficulty: 'normal', cycle: 1, tilt: true,
       progress: { normal: 0 },
       collection: [], roastByLevel: {}, roastLog: [], recipes: {}, recipeLog: [], sound: true, lockedHints: true,
       coins: 0, reviveCoins: 0, passCoins: 0, passClears: {}, roastStock: [], economyLog: [],
@@ -298,6 +370,7 @@
       }
       s.sound = o.sound !== false;
       s.lockedHints = o.lockedHints !== false;
+      s.tilt = o.tilt !== false;
       if (o.recipes && typeof o.recipes === 'object') {
         for (const r of RECIPES) {
           const v = Number(o.recipes[r.id]);
@@ -636,6 +709,8 @@
       [['zh', '简体中文'], ['en', 'English'], ['ja', '日本語'], ['ko', '한국어'], ['ru', 'Русский']].map(function (l) {
         return '<option value="' + l[0] + '"' + ((window.DSHI18N ? window.DSHI18N.current() : 'zh') === l[0] ? ' selected' : '') + '>' + l[1] + '</option>';
       }).join('') + '</select></div>' +
+      '<div class="toggle-row"><div>📱 体感倾斜 <small>倾斜手机，木板会跟着握持方向偏转</small></div>' +
+      '<button class="switch ' + (save.tilt ? 'on' : '') + '" data-action="toggle-tilt" aria-label="体感倾斜开关" aria-pressed="' + !!save.tilt + '"></button></div>' +
       '<div class="toggle-row"><div>锁住的钉子提示 <small>' + (save.lockedHints ? '显示小锁标记；点到被压住的钉子正常提示' : '已隐藏小锁；误点被压住的钉子会变红并左右晃动') + '</small></div>' +
       '<button class="switch ' + (save.lockedHints ? 'on' : '') + '" data-action="toggle-lock-hint" aria-label="锁住的钉子提示显示或隐藏" aria-pressed="' + save.lockedHints + '"></button></div>' +
       '<div class="toggle-row"><div>我的进度 <small>只保存在这台设备的浏览器里</small></div><b style="color:#ffd15a">第 ' + save.cycle + '/' + TOTAL_CYCLES + ' 周期 · 救 ' + rescuedTotal() + ' · 烤 ' + roastTotal() + '</b></div>' +
@@ -1118,6 +1193,24 @@
         if (modalType === 'settings') openSettings();
         break;
       }
+      case 'toggle-tilt': {
+        save.tilt = !save.tilt; persistSave();
+        if (save.tilt) {
+          tiltState.baseBeta = 0; tiltState.baseGamma = 0; tiltState.hasReading = false;
+          if (!enableTiltSensor(true)) {
+            save.tilt = false; persistSave();
+            showToast('这台设备没有提供方向传感器', 2200);
+          } else {
+            showToast('已开启体感倾斜：倾斜手机，木板会跟着握持方向偏转', 2200);
+          }
+        } else {
+          tiltState.tx = 0; tiltState.ty = 0; tiltState.x = 0; tiltState.y = 0;
+          showToast('体感倾斜已关闭', 1300);
+        }
+        sfx('click');
+        if (modalType === 'settings') openSettings();
+        break;
+      }
       case 'open-help': closeModal(); openHelp(); break;
       case 'open-tutorial': closeModal(); openTutorial(); break;
       case 'open-warehouse': closeModal(); openWarehouse(btn.dataset.tab || 'roast'); break;
@@ -1253,7 +1346,8 @@
     let target = null;
     for (const b of game.boards) for (const n of b.nails) if (n.id === game.coach.nailId) target = n;
     if (!target || target.state !== 'board') { hideCoach(); return; }
-    const p = nailWorld(game.boards[target.boardId], target);
+    const p0 = nailWorld(game.boards[target.boardId], target);
+    const p = tiltViewPoint(p0.x, p0.y);
     els.coachText.textContent = game.coach.text;
     els.coach.classList.remove('hidden');
     els.coach.style.left = clamp(p.x - 180, 18, 702) + 'px';
@@ -1750,6 +1844,7 @@
   function updateGame(dt) {
     if (!game) return;
     game.time += dt;
+    updateTilt(dt);
     // 木板摆动：绕着仅剩的一颗螺丝转
     for (const b of game.boards) {
       if (b.swing) {
@@ -1947,7 +2042,8 @@
      ------------------------------------------------------------------ */
   function eventPoint(e) {
     const r = canvas.getBoundingClientRect();
-    return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+    const x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+    return tiltToGamePoint(x, y);
   }
 
   function getNailAt(x, y) {
@@ -2328,6 +2424,10 @@
     // 难度主题：地狱是铁笼里马上要被烤的小鸡；其他难度是各自的花园/厨房/阁楼场景。
     // 画面不按难度分主题：四档都用同一套石砖底+小鸡/花朵场景。
     Art.drawThemeScene(c, 'easy', game.time);
+    c.save();
+    c.translate(TILT_PIVOT_X + tiltState.x * 16, TILT_PIVOT_Y + tiltState.y * 18);
+    c.rotate(rad(tiltAngleDeg()));
+    c.translate(-TILT_PIVOT_X, -TILT_PIVOT_Y);
 
     const ordered = game.boards.slice().sort(function (a, b) { return a.layer - b.layer || a.id - b.id; });
     const layerOrder = [];
@@ -2427,6 +2527,7 @@
       }
       c.restore();
     }
+    c.restore();
   }
 
   /* ------------------------------------------------------------------
@@ -2508,6 +2609,7 @@
     if (window.visualViewport) window.visualViewport.addEventListener('resize', fitStage);
     window.addEventListener('orientationchange', function () { setTimeout(fitStage, 150); });
     window.addEventListener('pointerdown', function () { getAudio(); }, { once: true });
+    window.addEventListener('pointerdown', function () { if (save && save.tilt) enableTiltSensor(true); }, { passive: true });
   }
 
   function init() {
@@ -2541,6 +2643,7 @@
 
     save = loadSave();
     homeBg = Art.makeHomeBackground();
+    if (save.tilt !== false) enableTiltSensor(false);
     bindEvents();
     fitStage();
     updateHome();
@@ -2604,5 +2707,7 @@
     RECIPES: RECIPES,
     getRenderScale: function () { return renderScale; },
     isLowPower: function () { return lowPower; },
+    getTilt: function () { return { x: tiltState.x, y: tiltState.y, tx: tiltState.tx, ty: tiltState.ty, angle: tiltAngleDeg(), hasReading: tiltState.hasReading, listening: tiltState.listening, supported: tiltState.supported, permission: tiltState.permission }; },
+    tiltViewPoint: tiltViewPoint,
   };
 })();

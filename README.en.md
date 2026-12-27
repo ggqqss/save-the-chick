@@ -1,6 +1,8 @@
-# Save the Chick · Mom’s Special Edition (v16)
+# Save the Chick · Mom’s Special Edition (v17)
 
 🌐 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md)
+
+**New in v17: motion tilt.** Settings → 📱 Motion tilt (on by default). Tilt your phone and the boards follow its direction; tap targets stay aligned. The first reading is the neutral baseline — turn it off and on to recalibrate.
 
 **This project may NOT be used for any commercial purpose, in any form or by any means.**
 
@@ -30,7 +32,7 @@ The same PWA supports all four operating systems. After downloading, extract the
 
 A PWA is a web app installed by a browser, **not a native program** (there is no .exe / .dmg / .apk / .hap). Installation and the first load require an internet connection; once installed, you can play offline. You will lose your saved progress if you switch browsers or domains, or clear site data.
 
-## Game Specifications (v16)
+## Game Specifications (v17)
 
 - **Type**: fully offline H5 Canvas mini-game; no network required; progress, collection, recipes, and the ledger are stored in localStorage
 - **Levels**: a single linear progression; 10,000 levels per cycle, 8 cycles in total (80,000 levels)
@@ -59,7 +61,7 @@ Oh, and there’s a mysterious little mechanic in this game—see if you can fin
 
 - [Game Installation Guide (Windows / macOS / Android / HarmonyOS)](install.html)
 - [Complete Development Guide](DEV-README.md)
-- [v16 Regression Report](QA-REPORT-v16.md)
+- [v17 Regression Report](QA-REPORT-v17.md)
 - For the platform packages’ SHA-256 checksums, see `SHA256SUMS.txt`; for the general main package, see `救救小鸡-仿制版.zip`.
 
 ---
