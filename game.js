@@ -167,6 +167,9 @@
     baseBeta: 0, baseGamma: 0, hasReading: false,
     listening: false, supported: false, permission: 'unknown', lastAt: 0,
   };
+  const boardSpriteCache = new Map();
+  const screwSpriteCache = new Map();
+  const lockSpriteCache = new Map();
 
   /* ------------------------------------------------------------------
      基础工具
@@ -1258,6 +1261,11 @@
     for (const bid of n.blockedBy) {
       if (game.boards[bid] && game.boards[bid].remaining === 2) return true;
     }
+    for (const nid of n.blockedByNails || []) {
+      const bb = game.boards[Math.floor(nid / 2)];
+      const bn = bb && bb.nails[nid % 2];
+      if (bn && bn.state === 'board') return true;
+    }
     return false;
   }
 
@@ -1302,6 +1310,7 @@
   }
 
   function buildGame(diff, stage, data) {
+    boardSpriteCache.clear();
     const boards = data.boards.map(function (src, bi) {
       const b = Object.assign({}, src);
       b.remaining = 2; b.alive = true; b.mode = 'fixed'; b.swing = null; b.fall = null;
@@ -2226,7 +2235,7 @@
     c.restore();
   }
 
-  function drawBoard(c, b) {
+  function drawBoardRaw(c, b) {
     const wood = WOODS[b.tone % WOODS.length];
     const isDisc = b.shape === 'disc';
     const w = isDisc ? b.r * 2 : b.w;
@@ -2291,7 +2300,31 @@
     c.restore();
   }
 
-  function drawScrew(c, x, y, color, r, opt) {
+  function getBoardSprite(b) {
+    const w = b.shape === 'disc' ? b.r * 2 : b.w;
+    const h = b.shape === 'disc' ? b.r * 2 : b.h;
+    const key = [b.shape, w, h, b.r || 0, b.tone || 0, b.id, b.layer || 1].join('|');
+    let sp = boardSpriteCache.get(key);
+    if (sp) return sp;
+    const sw = Math.ceil(w + 96), sh = Math.ceil(h + 96);
+    const cv = document.createElement('canvas'); cv.width = sw; cv.height = sh;
+    const g = cv.getContext('2d');
+    const fake = Object.assign({}, b, { x: sw / 2, y: sh / 2, angle: 0 });
+    drawBoardRaw(g, fake);
+    sp = { canvas: cv, cx: sw / 2, cy: sh / 2 };
+    boardSpriteCache.set(key, sp);
+    return sp;
+  }
+  function drawBoard(c, b) {
+    const sp = getBoardSprite(b);
+    c.save();
+    c.translate(b.x, b.y);
+    c.rotate(rad(b.angle));
+    c.drawImage(sp.canvas, -sp.cx, -sp.cy);
+    c.restore();
+  }
+
+  function drawScrewRaw(c, x, y, color, r, opt) {
     opt = opt || {};
     const col = COLORS[((color % COLORS.length) + COLORS.length) % COLORS.length];
     c.save();
@@ -2344,7 +2377,32 @@
     c.restore();
   }
 
-  function drawLockBadge(c, x, y, scale) {
+  function getScrewSprite(color, r) {
+    const ci = ((color % COLORS.length) + COLORS.length) % COLORS.length;
+    const key = ci + '|' + r;
+    let sp = screwSpriteCache.get(key);
+    if (sp) return sp;
+    const pad = Math.ceil(28 + r * 0.12);
+    const side = Math.ceil((r + pad) * 2);
+    const cv = document.createElement('canvas'); cv.width = side; cv.height = side;
+    drawScrewRaw(cv.getContext('2d'), side / 2, side / 2, ci, r, {});
+    sp = { canvas: cv, cx: side / 2, cy: side / 2 };
+    screwSpriteCache.set(key, sp);
+    return sp;
+  }
+  function drawScrew(c, x, y, color, r, opt) {
+    opt = opt || {};
+    const sp = getScrewSprite(color, r);
+    c.save();
+    c.translate(x, y);
+    if (opt.rot) c.rotate(opt.rot);
+    if (opt.scale) c.scale(opt.scale, opt.scale);
+    if (opt.alpha != null) c.globalAlpha = opt.alpha;
+    c.drawImage(sp.canvas, -sp.cx, -sp.cy);
+    c.restore();
+  }
+
+  function drawLockBadgeRaw(c, x, y, scale) {
     c.save(); c.translate(x, y);
     if (scale) c.scale(scale, scale);
     c.fillStyle = 'rgba(7,13,18,.92)'; c.strokeStyle = '#f4c05a'; c.lineWidth = 2.5;
@@ -2353,6 +2411,20 @@
     c.beginPath(); c.arc(0, -2, 5, Math.PI, 0); c.stroke();
     c.fillStyle = '#ffdc84'; Art.roundRect(c, -7, -1.5, 14, 11, 3); c.fill();
     c.restore();
+  }
+
+  function drawLockBadge(c, x, y, scale) {
+    let sp = lockSpriteCache.get(1);
+    if (!sp) {
+      const side = 64;
+      const cv = document.createElement('canvas'); cv.width = side; cv.height = side;
+      drawLockBadgeRaw(cv.getContext('2d'), side / 2, side / 2, 1);
+      sp = { canvas: cv, cx: side / 2, cy: side / 2 };
+      lockSpriteCache.set(1, sp);
+    }
+    const sc = scale || 1;
+    const w = sp.canvas.width * sc, h = sp.canvas.height * sc;
+    c.drawImage(sp.canvas, x - w / 2, y - h / 2, w, h);
   }
 
   function drawHintRing(c, x, y, t, nr) {
@@ -2420,10 +2492,14 @@
     const c = ctx;
     const nr = game.diff === 'hell' ? 35 : NAIL_R; // 地狱木板叠得密，螺丝略小一点
     c.clearRect(0, 0, W, H);
-    c.drawImage(game.bg, 0, 0);
-    // 难度主题：地狱是铁笼里马上要被烤的小鸡；其他难度是各自的花园/厨房/阁楼场景。
-    // 画面不按难度分主题：四档都用同一套石砖底+小鸡/花朵场景。
-    Art.drawThemeScene(c, 'easy', game.time);
+    if (!game.bgScene) {
+      const sc = document.createElement('canvas'); sc.width = W; sc.height = H;
+      const sg = sc.getContext('2d');
+      sg.drawImage(game.bg, 0, 0);
+      Art.drawThemeScene(sg, 'easy', 0);
+      game.bgScene = sc;
+    }
+    c.drawImage(game.bgScene, 0, 0);
     c.save();
     c.translate(TILT_PIVOT_X + tiltState.x * 16, TILT_PIVOT_Y + tiltState.y * 18);
     c.rotate(rad(tiltAngleDeg()));
@@ -2435,29 +2511,24 @@
     layerOrder.sort(function (a, b) { return a - b; });
     const hov = game.hoverId;
 
-    // 逐层叠：先这一层的所有木板，再这一层的螺丝；高层的板随后画上来，会真正压住下层的螺丝。
-    for (const layer of layerOrder) {
-      for (const b of ordered) {
-        if (b.layer !== layer) continue;
-        if (b.alive || b.mode === 'falling') drawBoard(c, b);
-        else if (b.mode === 'shatter') {
-          c.save(); c.globalAlpha = Math.max(0, 1 - b.shatterT / .2); drawBoard(c, b); c.restore();
-        }
+    // 同一层严格按 id 前后画：前层木板和它的钉帽会挡住后层，前后关系和判定共用 (layer,id)。
+    for (const b of ordered) {
+      if (b.alive || b.mode === 'falling') drawBoard(c, b);
+      else if (b.mode === 'shatter') {
+        c.save(); c.globalAlpha = Math.max(0, 1 - b.shatterT / .2); drawBoard(c, b); c.restore();
       }
-      for (const b of ordered) {
-        if (b.layer !== layer || !b.alive) continue;
-        for (const n of b.nails) {
-          if (n.state !== 'board' || nailIsBlocked(n)) continue;
-          const p = nailWorld(b, n);
-          const sh = (n.shake > 0 ? Math.sin(n.shake * 35) * 8 * n.shake : 0) +
-            (n.lockShake > 0 ? Math.sin(n.lockShake * 75) * 13 * Math.min(1, n.lockShake * 2.8) : 0) +
-            (n.ropeSwing > 0 ? Math.sin(n.ropeSwing * 68) * 12 * Math.min(1, n.ropeSwing * 1.5) : 0);
-          if (hov === n.id) {
-            c.save(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 4;
-            c.beginPath(); c.arc(p.x, p.y, nr + 10, 0, TAU); c.stroke(); c.restore();
-          }
-          drawScrew(c, p.x + sh, p.y, n.color, nr, { rot: b.angle * 0.02 });
+      if (!b.alive) continue;
+      for (const n of b.nails) {
+        if (n.state !== 'board' || nailIsBlocked(n)) continue;
+        const p = nailWorld(b, n);
+        const sh = (n.shake > 0 ? Math.sin(n.shake * 35) * 8 * n.shake : 0) +
+          (n.lockShake > 0 ? Math.sin(n.lockShake * 75) * 13 * Math.min(1, n.lockShake * 2.8) : 0) +
+          (n.ropeSwing > 0 ? Math.sin(n.ropeSwing * 68) * 12 * Math.min(1, n.ropeSwing * 1.5) : 0);
+        if (hov === n.id) {
+          c.save(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 4;
+          c.beginPath(); c.arc(p.x, p.y, nr + 10, 0, TAU); c.stroke(); c.restore();
         }
+        drawScrew(c, p.x + sh, p.y, n.color, nr, { rot: b.angle * 0.02 });
       }
     }
     drawRopes(c);
@@ -2632,8 +2703,9 @@
 
     // 低端机：画布从 1080×1920 降到 720×1280，并锁 30fps；所有坐标仍按 1080 设计稿写。
     // 从中学到中端手机开始做：不再为低端机把画布/关卡砍半；只对明确极低内存设备降级。
-    lowPower = typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 2;
-    renderScale = lowPower ? 2 / 3 : 1;
+    lowPower = (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 2) ||
+      /Android|HarmonyOS|Mobile|iPhone|iPad/i.test(navigator.userAgent || '') || (navigator.maxTouchPoints || 0) > 1;
+    renderScale = lowPower ? 2 / 5 : 1;
     if (renderScale !== 1) {
       canvas.width = Math.round(W * renderScale);
       canvas.height = Math.round(H * renderScale);

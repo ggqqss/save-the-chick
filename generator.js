@@ -133,7 +133,7 @@
   /* ---------------- 木板模板与几何 ---------------- */
   // 给妈妈看：木板和螺丝整体放大 15%，同时把可用场地等比放宽，密度保持不变。
   const BOUNDS = { x0: 40, x1: 1040, y0: 370, y1: 1165 };
-  const BLOCK_PAD = 30;
+  const BLOCK_PAD = 42; // 钉帽半径：只要还有一部分露在板外也算被前层压住
   const BOARD_SCALE = 1.60;
   const TEMPLATE_DEFS = [
     { shape: 'plank', w: 300, h: 58, nails: [[-112, 0], [112, 0]], weight: 15 },
@@ -180,6 +180,20 @@
     if (board.shape === 'disc') return dx * dx + dy * dy <= (board.r + BLOCK_PAD) ** 2;
     return Math.abs(dx) <= board.w / 2 + BLOCK_PAD && Math.abs(dy) <= board.h / 2 + BLOCK_PAD;
   }
+  function inFront(a, b) { return a.layer > b.layer || (a.layer === b.layer && a.id > b.id); }
+  function addNailBlockers(boards) {
+    for (const b of boards) for (const n of b.nails) n.blockedByNails = [];
+    for (const b of boards) for (const n of b.nails) {
+      const [x, y] = nailWorld(b, n);
+      for (const o of boards) {
+        if (o.id === b.id || !inFront(o, b)) continue;
+        for (let j = 0; j < 2; j++) {
+          const [ox, oy] = nailWorld(o, o.nails[j]);
+          if (Math.hypot(x - ox, y - oy) < 84) n.blockedByNails.push(o.id * 2 + j);
+        }
+      }
+    }
+  }
 
   function chooseBoards(cfg, rng) {
     const boards = [];
@@ -219,11 +233,12 @@
       for (const n of b.nails) {
         const [wx, wy] = nailWorld(b, n);
         for (const other of boards) {
-          if (other.layer <= b.layer) continue;
+          if (!inFront(other, b)) continue;
           if (coversPoint(other, wx, wy)) n.blockedBy.push(other.id);
         }
       }
     }
+    addNailBlockers(boards);
     return boards;
   }
 
@@ -269,9 +284,10 @@
     for (const b of boards) {
       for (const n of b.nails) {
         const [x, y] = nailWorld(b, n);
-        for (const o of boards) if (o.layer > b.layer && coversPoint(o, x, y)) n.blockedBy.push(o.id);
+        for (const o of boards) if (inFront(o, b) && coversPoint(o, x, y)) n.blockedBy.push(o.id);
       }
     }
+    addNailBlockers(boards);
     return boards;
   }
 
@@ -282,13 +298,15 @@
   }
 
   /* ---------------- 先构造成立顺序，再上色 ---------------- */
-  function nailFree(i, remaining, blockedBy) {
+  function nailFree(i, remaining, blockedBy, removed, blockedByNails) {
     for (const x of blockedBy[i]) if (remaining[x] === 2) return false;
+    for (const j of blockedByNails[i]) if (!removed[j]) return false;
     return true;
   }
   function constructOrder(boards, rng) {
     const B = boards.length, N = 2 * B;
     const blockedBy = boards.flatMap((b) => b.nails.map((n) => n.blockedBy));
+    const blockedByNails = boards.flatMap((b) => b.nails.map((n) => n.blockedByNails || []));
     const remaining = new Array(B).fill(2);
     const removed = new Array(N).fill(false);
     const order = [];
@@ -296,11 +314,11 @@
       const acc = [];
       for (let i = 0; i < N; i++) {
         if (removed[i]) continue;
-        if (nailFree(i, remaining, blockedBy)) acc.push(i);
+        if (nailFree(i, remaining, blockedBy, removed, blockedByNails)) acc.push(i);
       }
       if (!acc.length) return null;
       // 稍微偏向把已经松动的木板收掉，但保持顺序有随机性。
-      const weights = acc.map((i) => (remaining[i >> 1] === 1 ? 3 : (nailFree(i ^ 1, remaining, blockedBy) ? 2 : 1)));
+      const weights = acc.map((i) => (remaining[i >> 1] === 1 ? 3 : (nailFree(i ^ 1, remaining, blockedBy, removed, blockedByNails) ? 2 : 1)));
       const pick = weightedPick(acc, weights, rng);
       order.push(pick); removed[pick] = true; remaining[pick >> 1]--;
     }
@@ -336,13 +354,14 @@
   function simulateOrder(boards, order, maxSlots) {
     const B = boards.length, N = 2 * B;
     const blockedBy = boards.flatMap((b) => b.nails.map((n) => n.blockedBy));
+    const blockedByNails = boards.flatMap((b) => b.nails.map((n) => n.blockedByNails || []));
     const remaining = new Array(B).fill(2);
     const done = new Array(N).fill(false);
     // 卡槽是栈：新钉子只和槽顶比较，同色就弹出，否则压入（最多 maxSlots-1 个未配对）。
     let slot = 0, slotLen = 0;
     for (const i of order) {
       if (done[i] || remaining[i >> 1] <= 0) return false;
-      if (!nailFree(i, remaining, blockedBy)) return false;
+      if (!nailFree(i, remaining, blockedBy, done, blockedByNails)) return false;
       done[i] = true; remaining[i >> 1]--;
       const c = boards[i >> 1].nails[i & 1].color;
       const d = c + 1;
@@ -363,7 +382,8 @@
     const B = boards.length, N = 2 * B;
     const colors = [];
     const blockedBy = [];
-    for (const b of boards) for (const n of b.nails) { colors.push(n.color); blockedBy.push(n.blockedBy); }
+    const blockedByNails = [];
+    for (const b of boards) for (const n of b.nails) { colors.push(n.color); blockedBy.push(n.blockedBy); blockedByNails.push(n.blockedByNails || []); }
     const boardBits = [];
     for (let b = 0; b < B; b++) boardBits.push(3n << BigInt(2 * b));
     const allMask = (1n << BigInt(N)) - 1n;
@@ -383,6 +403,7 @@
     function isFree(i, mask) {
       // 木板只要掉了第一颗螺丝就算松开，不再遮挡。只有完全没动过的木板（两颗都在）才挡。
       for (const x of blockedBy[i]) if ((mask & boardBits[x]) === 0n) return false;
+      for (const j of blockedByNails[i]) if ((mask & (1n << BigInt(j))) === 0n) return false;
       return true;
     }
 
@@ -495,7 +516,7 @@
           boards: boards.map((b) => ({
             id: b.id, shape: b.shape, x: b.x, y: b.y, angle: b.angle, layer: b.layer, tone: b.tone,
             w: b.w, h: b.h, ...(b.r !== undefined ? { r: b.r } : {}),
-            nails: b.nails.map((n) => ({ x: n.x, y: n.y, color: n.color, blockedBy: n.blockedBy.slice() })),
+            nails: b.nails.map((n) => ({ x: n.x, y: n.y, color: n.color, blockedBy: n.blockedBy.slice(), blockedByNails: (n.blockedByNails || []).slice() })),
           })),
           solution: order, solutionKind: analysis.kind, analysisNodes: analysis.nodes,
         };
@@ -525,7 +546,7 @@
         boards: boards.map((b) => ({
           id: b.id, shape: b.shape, x: b.x, y: b.y, angle: b.angle, layer: b.layer, tone: b.tone,
           w: b.w, h: b.h, ...(b.r !== undefined ? { r: b.r } : {}),
-          nails: b.nails.map((n) => ({ x: n.x, y: n.y, color: n.color, blockedBy: n.blockedBy.slice() })),
+          nails: b.nails.map((n) => ({ x: n.x, y: n.y, color: n.color, blockedBy: n.blockedBy.slice(), blockedByNails: (n.blockedByNails || []).slice() })),
         })),
         solution: order.slice(),
         solutionKind: analysis.kind,
@@ -546,7 +567,7 @@
   function levelSignature(level) {
     const data = level.boards.map(function (b) {
       return [b.shape, b.x, b.y, b.angle, b.layer, b.w, b.h, b.r || 0, b.tone,
-        b.nails.map(function (n) { return [n.x, n.y, n.color, n.blockedBy.slice().sort()]; })];
+        b.nails.map(function (n) { return [n.x, n.y, n.color, n.blockedBy.slice().sort(), (n.blockedByNails || []).slice().sort()]; })];
     });
     return hashString(JSON.stringify([data, level.ropes || []])).toString(16).padStart(8, '0');
   }
